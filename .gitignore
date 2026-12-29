@@ -1,0 +1,4 @@
+*.p12
+password.txt
+build/
+.gradle/
