@@ -40,7 +40,7 @@ public class BoostService extends VpnService {
                     .addAddress("fd00::2", 128)
                     .addRoute("0.0.0.0", 0)
                     .addRoute("::", 0);
-            b.addDisallowedApplication(i.getStringExtra("app"));
+            for (String a : i.getStringArrayListExtra("apps")) b.addDisallowedApplication(a);
             ParcelFileDescriptor old = tun;
             tun = b.establish();
             if (old != null) old.close();

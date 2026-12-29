@@ -12,7 +12,7 @@ import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private String selected;
+    private final Set<String> selected = new HashSet<>();
     private Spinner time;
     private EditText custom;
 
@@ -43,11 +43,11 @@ public class MainActivity extends Activity {
         Button stop = new Button(this);
         stop.setText("Stop Boost");
         ListView list = new ListView(this);
-        list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+        list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
         list.setAdapter(new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_single_choice, names));
+                android.R.layout.simple_list_item_multiple_choice, names));
         list.setOnItemClickListener((p, v, i, id) ->
-                selected = apps.get(i).activityInfo.packageName);
+                { String a = apps.get(i).activityInfo.packageName; if (list.isItemChecked(i)) selected.add(a); else selected.remove(a); });
         box.addView(time);
         box.addView(custom);
         box.addView(start);
@@ -55,16 +55,16 @@ public class MainActivity extends Activity {
         box.addView(list);
         setContentView(box);
 
-        String saved = getPreferences(0).getString("app", null);
+        Set<String> saved = getPreferences(0).getStringSet("apps", new HashSet<>());
         for (int n = 0; n < apps.size(); n++)
-            if (apps.get(n).activityInfo.packageName.equals(saved)) {
-                selected = saved;
+            if (saved.contains(apps.get(n).activityInfo.packageName)) {
+                selected.add(apps.get(n).activityInfo.packageName);
                 list.setItemChecked(n, true);
-                list.setSelection(n);
+                
             }
 
         start.setOnClickListener(v -> {
-            if (selected == null) {
+            if (selected.isEmpty()) {
                 Toast.makeText(this, "Select an app first", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
-        if (request == 1 && result == RESULT_OK && selected != null) startBoost();
+        if (request == 1 && result == RESULT_OK && !selected.isEmpty()) startBoost();
     }
 
     private int minutes() {
@@ -88,8 +88,8 @@ public class MainActivity extends Activity {
     }
 
     private void startBoost() {
-        getPreferences(0).edit().putString("app", selected).apply();
+        getPreferences(0).edit().putStringSet("apps", new HashSet<>(selected)).apply();
         startForegroundService(new Intent(this, BoostService.class)
-                .putExtra("app", selected).putExtra("minutes", minutes()));
+                .putStringArrayListExtra("apps", new ArrayList<>(selected)).putExtra("minutes", minutes()));
     }
 }
