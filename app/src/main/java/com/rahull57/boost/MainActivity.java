@@ -1,4 +1,7 @@
 package com.rahull57.boost;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -41,9 +44,9 @@ public class MainActivity extends Activity {
                 selected = apps.get(i).activityInfo.packageName);
         time = new Spinner(this);
         time.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
-                new String[]{"30 मिनट", "1 घंटा", "बिना limit"}));
+                new String[]{"30 minutes", "1 hour", "2 hours", "3 hours", "4 hours", "Unlimited"}));
         custom = new EditText(this);
-        custom.setHint("या अपना समय लिखें (मिनट)");
+        custom.setHint("Or enter custom minutes");
         custom.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         box.addView(time);
         box.addView(custom);
@@ -83,7 +86,7 @@ public class MainActivity extends Activity {
     private int minutes() {
         String t = custom.getText().toString();
         if (!t.isEmpty() && t.length() < 5) return Integer.parseInt(t);
-        return new int[]{30, 60, 0}[time.getSelectedItemPosition()];
+        return new int[]{30, 60, 120, 180, 240, 0}[time.getSelectedItemPosition()];
     }
 
     private void startBoost() {

@@ -1,4 +1,6 @@
 package com.rahull57.boost;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 
 import android.app.*;
 import android.content.Intent;
@@ -20,7 +22,7 @@ public class BoostService extends VpnService {
                 "boost", "Boost", NotificationManager.IMPORTANCE_LOW));
         startForeground(1, new Notification.Builder(this, "boost")
                 .setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle("Boost चालू है")
+                .setContentTitle("Boost is ON")
                 .setWhen(System.currentTimeMillis() + i.getIntExtra("minutes", 0) * 60000L)
                 .setShowWhen(i.getIntExtra("minutes", 0) > 0)
                 .setUsesChronometer(i.getIntExtra("minutes", 0) > 0)
