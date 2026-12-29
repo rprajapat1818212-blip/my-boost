@@ -43,6 +43,13 @@ public class MainActivity extends Activity {
         box.addView(stop);
         box.addView(list);
         setContentView(box);
+        String saved = getPreferences(0).getString("app", null);
+        for (int n = 0; n < apps.size(); n++)
+            if (apps.get(n).activityInfo.packageName.equals(saved)) {
+                selected = saved;
+                list.setItemChecked(n, true);
+                list.setSelection(n);
+            }
 
         start.setOnClickListener(v -> {
             if (selected == null) {
@@ -63,6 +70,7 @@ public class MainActivity extends Activity {
     }
 
     private void startBoost() {
+        getPreferences(0).edit().putString("app", selected).apply();
         startForegroundService(new Intent(this, BoostService.class).putExtra("app", selected));
     }
 }
