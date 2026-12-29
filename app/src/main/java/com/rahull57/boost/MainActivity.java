@@ -1,7 +1,4 @@
 package com.rahull57.boost;
-import android.widget.Spinner;
-import android.widget.ArrayAdapter;
-import android.widget.EditText;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -10,11 +7,14 @@ import android.content.pm.ResolveInfo;
 import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
 import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
     private String selected;
+    private Spinner time;
+    private EditText custom;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -32,6 +32,12 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setFitsSystemWindows(true);
+        time = new Spinner(this);
+        time.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"30 minutes", "1 hour", "No limit"}));
+        custom = new EditText(this);
+        custom.setHint("Or enter your own time (minutes)");
+        custom.setInputType(InputType.TYPE_CLASS_NUMBER);
         Button start = new Button(this);
         start.setText("Start Boost");
         Button stop = new Button(this);
@@ -42,18 +48,13 @@ public class MainActivity extends Activity {
                 android.R.layout.simple_list_item_single_choice, names));
         list.setOnItemClickListener((p, v, i, id) ->
                 selected = apps.get(i).activityInfo.packageName);
-        time = new Spinner(this);
-        time.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
-                new String[]{"30 minutes", "1 hour", "2 hours", "3 hours", "4 hours", "Unlimited"}));
-        custom = new EditText(this);
-        custom.setHint("Or enter custom minutes");
-        custom.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         box.addView(time);
         box.addView(custom);
         box.addView(start);
         box.addView(stop);
         box.addView(list);
         setContentView(box);
+
         String saved = getPreferences(0).getString("app", null);
         for (int n = 0; n < apps.size(); n++)
             if (apps.get(n).activityInfo.packageName.equals(saved)) {
@@ -64,7 +65,7 @@ public class MainActivity extends Activity {
 
         start.setOnClickListener(v -> {
             if (selected == null) {
-                Toast.makeText(this, "पहले एक ऐप चुनें", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Select an app first", Toast.LENGTH_SHORT).show();
                 return;
             }
             Intent ask = VpnService.prepare(this);
@@ -80,17 +81,15 @@ public class MainActivity extends Activity {
         if (request == 1 && result == RESULT_OK && selected != null) startBoost();
     }
 
-    private Spinner time;
-    private EditText custom;
-
     private int minutes() {
         String t = custom.getText().toString();
-        if (!t.isEmpty() && t.length() < 5) return Integer.parseInt(t);
-        return new int[]{30, 60, 120, 180, 240, 0}[time.getSelectedItemPosition()];
+        if (t.matches("[0-9]{1,4}")) return Integer.parseInt(t);
+        return new int[]{30, 60, 0}[time.getSelectedItemPosition()];
     }
 
     private void startBoost() {
         getPreferences(0).edit().putString("app", selected).apply();
-        startForegroundService(new Intent(this, BoostService.class).putExtra("app", selected).putExtra("minutes", minutes()));
+        startForegroundService(new Intent(this, BoostService.class)
+                .putExtra("app", selected).putExtra("minutes", minutes()));
     }
 }

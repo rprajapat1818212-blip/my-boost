@@ -6,20 +6,8 @@ android {
         applicationId 'com.rahull57.boost'
         minSdk 26
         targetSdk 35
-        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '1.1'
-    }
-    signingConfigs {
-        release {
-            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'missing.p12')
-            storeType 'PKCS12'
-            storePassword System.getenv('KEYSTORE_PASSWORD')
-            keyAlias 'myboost'
-            keyPassword System.getenv('KEYSTORE_PASSWORD')
-        }
-    }
-    buildTypes {
-        release { signingConfig signingConfigs.release }
+        versionCode 3
+        versionName '1.2'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
