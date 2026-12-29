@@ -2,3 +2,4 @@
 password.txt
 build/
 .gradle/
+*.jks
