@@ -39,6 +39,14 @@ public class MainActivity extends Activity {
                 android.R.layout.simple_list_item_single_choice, names));
         list.setOnItemClickListener((p, v, i, id) ->
                 selected = apps.get(i).activityInfo.packageName);
+        time = new Spinner(this);
+        time.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"30 मिनट", "1 घंटा", "बिना limit"}));
+        custom = new EditText(this);
+        custom.setHint("या अपना समय लिखें (मिनट)");
+        custom.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        box.addView(time);
+        box.addView(custom);
         box.addView(start);
         box.addView(stop);
         box.addView(list);
@@ -69,8 +77,17 @@ public class MainActivity extends Activity {
         if (request == 1 && result == RESULT_OK && selected != null) startBoost();
     }
 
+    private Spinner time;
+    private EditText custom;
+
+    private int minutes() {
+        String t = custom.getText().toString();
+        if (!t.isEmpty() && t.length() < 5) return Integer.parseInt(t);
+        return new int[]{30, 60, 0}[time.getSelectedItemPosition()];
+    }
+
     private void startBoost() {
         getPreferences(0).edit().putString("app", selected).apply();
-        startForegroundService(new Intent(this, BoostService.class).putExtra("app", selected));
+        startForegroundService(new Intent(this, BoostService.class).putExtra("app", selected).putExtra("minutes", minutes()));
     }
 }
