@@ -1,11 +1,14 @@
 # SafarNet
 
-सफ़र में internet सिर्फ़ ज़रूरी apps को।
+Smooth internet while traveling. Block background apps so your essential apps run lag-free on slow train or car networks.
 
-- एक या कई apps चुनें, बाकी सबका internet बंद
-- Timer: 30 minutes, 1 hour, अपना समय या बिना limit
-- बिना root, Android के local VPN से
+### Features
+- **Travel-Ready:** Keeps your main app fast and stable on weak networks.
+- **App Blocker:** Block internet for selected apps.
+- **Timer:** Auto-turn off blocking when your trip ends.
+- **No Root:** Works safely via local VPN.
 
-यह app network की speed या signal नहीं बढ़ाता।
+---
+Made by **Rahul Prajapat**
 
 [APK download करें](../../releases/latest)
