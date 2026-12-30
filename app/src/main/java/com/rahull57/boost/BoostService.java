@@ -1,14 +1,18 @@
 package com.rahull57.boost;
 
 import android.app.*;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.VpnService;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
+import android.service.quicksettings.TileService;
 
 public class BoostService extends VpnService {
+    static volatile boolean running;
     private ParcelFileDescriptor tun;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable end = this::finish;
@@ -23,6 +27,9 @@ public class BoostService extends VpnService {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(
                 "boost", "Boost", NotificationManager.IMPORTANCE_LOW));
+        PendingIntent stopTap = PendingIntent.getService(this, 2,
+                new Intent(this, BoostService.class).setAction("STOP"),
+                PendingIntent.FLAG_IMMUTABLE);
         startForeground(1, new Notification.Builder(this, "boost")
                 .setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setContentTitle("Boost is on")
@@ -32,6 +39,7 @@ public class BoostService extends VpnService {
                 .setChronometerCountDown(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
+                .addAction(new Notification.Action.Builder(null, "Stop", stopTap).build())
                 .build());
         try {
             Builder b = new Builder()
@@ -40,13 +48,20 @@ public class BoostService extends VpnService {
                     .addAddress("fd00::2", 128)
                     .addRoute("0.0.0.0", 0)
                     .addRoute("::", 0);
-            for (String app : i.getStringArrayListExtra("apps"))
-                b.addDisallowedApplication(app);
+            for (String app : i.getStringArrayListExtra("apps")) {
+                try {
+                    b.addDisallowedApplication(app);
+                } catch (PackageManager.NameNotFoundException ignored) {}
+            }
             ParcelFileDescriptor old = tun;
             tun = b.establish();
             if (old != null) old.close();
             if (tun == null) finish();
-            else timer(minutes);
+            else {
+                timer(minutes);
+                running = true;
+                updateTile();
+            }
         } catch (Exception e) {
             finish();
         }
@@ -67,10 +82,17 @@ public class BoostService extends VpnService {
                 SystemClock.elapsedRealtime() + ms, stop);
     }
 
+    private void updateTile() {
+        TileService.requestListeningState(this,
+                new ComponentName(this, BoostTile.class));
+    }
+
     private void close() {
         timer(0);
         try { if (tun != null) tun.close(); } catch (Exception ignored) {}
         tun = null;
+        running = false;
+        updateTile();
     }
 
     private void finish() {
