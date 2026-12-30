@@ -16,7 +16,7 @@ jobs:
           gradle-version: '8.9'
       - name: Build
         env:
-          KEY: ${{ secrets.KEYSTORE_B64 }}
+          KEY: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           mkdir out
