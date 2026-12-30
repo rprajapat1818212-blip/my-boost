@@ -9,7 +9,6 @@ import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 
 public class BoostService extends VpnService {
-    static volatile boolean running;
     private ParcelFileDescriptor tun;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable end = this::finish;
@@ -25,7 +24,7 @@ public class BoostService extends VpnService {
         nm.createNotificationChannel(new NotificationChannel(
                 "boost", "Boost", NotificationManager.IMPORTANCE_LOW));
         startForeground(1, new Notification.Builder(this, "boost")
-                .setSmallIcon(R.drawable.ic_bolt)
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setContentTitle("Boost is on")
                 .setWhen(System.currentTimeMillis() + minutes * 60000L)
                 .setShowWhen(minutes > 0)
@@ -33,27 +32,21 @@ public class BoostService extends VpnService {
                 .setChronometerCountDown(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
-                .addAction(new Notification.Action.Builder(null, "Stop",
-                        PendingIntent.getService(this, 2,
-                                new Intent(this, BoostService.class).setAction("STOP"),
-                                PendingIntent.FLAG_IMMUTABLE)).build())
                 .build());
         try {
             Builder b = new Builder()
-                    .setSession("MyBoost")
+                    .setSession("SafarNet")
                     .addAddress("10.0.0.2", 32)
                     .addAddress("fd00::2", 128)
                     .addRoute("0.0.0.0", 0)
                     .addRoute("::", 0);
-            for (String a : i.getStringArrayListExtra("apps")) {
-                try { b.addDisallowedApplication(a); }
-                catch (android.content.pm.PackageManager.NameNotFoundException ignored) {}
-            }
+            for (String app : i.getStringArrayListExtra("apps"))
+                b.addDisallowedApplication(app);
             ParcelFileDescriptor old = tun;
             tun = b.establish();
             if (old != null) old.close();
             if (tun == null) finish();
-            else { timer(minutes); running = true; updateTile(); }
+            else timer(minutes);
         } catch (Exception e) {
             finish();
         }
@@ -78,13 +71,6 @@ public class BoostService extends VpnService {
         timer(0);
         try { if (tun != null) tun.close(); } catch (Exception ignored) {}
         tun = null;
-        running = false;
-        updateTile();
-    }
-
-    private void updateTile() {
-        android.service.quicksettings.TileService.requestListeningState(this,
-                new android.content.ComponentName(this, BoostTile.class));
     }
 
     private void finish() {

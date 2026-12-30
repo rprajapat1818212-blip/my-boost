@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,8 +14,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle assembleDebug
+      - name: Build
+        env:
+          KEY: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir out
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/k.p12"
+            KEYSTORE_FILE="$RUNNER_TEMP/k.p12" gradle assembleRelease
+            cp app/build/outputs/apk/release/*.apk out/SafarNet.apk
+          else
+            gradle assembleDebug
+            cp app/build/outputs/apk/debug/*.apk out/SafarNet.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: out/SafarNet.apk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" out/SafarNet.apk --title "SafarNet ${{ github.run_number }}" --notes "New version"
