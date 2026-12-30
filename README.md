@@ -7,7 +7,8 @@ Smooth internet while traveling. Block background apps so your essential apps ru
 - **App Blocker:** Block internet for selected apps.
 - **Timer:** Auto-turn off blocking when your trip ends.
 - **No Root:** Works safely via local VPN.
+- **100% Private & Open Source:** Runs strictly offline on your device with no server connection. No data, ID, or personal info is ever collected or sent anywhere.
 
-
+---
 
 [APK download करें](../../releases/latest)
