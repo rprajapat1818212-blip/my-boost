@@ -8,7 +8,6 @@ Smooth internet while traveling. Block background apps so your essential apps ru
 - **Timer:** Auto-turn off blocking when your trip ends.
 - **No Root:** Works safely via local VPN.
 
----
-Made by **Rahul Prajapat**
+
 
 [APK download करें](../../releases/latest)
