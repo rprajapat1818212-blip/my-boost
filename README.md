@@ -13,3 +13,4 @@ Smooth internet while traveling. Block background apps so your essential apps ru
 
 [APK download करें](../../releases/latest)
 ![SafarNet Screenshot](https://github.com/rprajapat1818212-blip/safarnet/blob/814be7938cf76ebeb979e459b9203a31ac3fe4fd/WhatsApp%20Image%202026-12-30%20at%2010.57.05%20PM%20(1).jpeg?raw=true)
+![SafarNet Screenshot](https://github.com/rprajapat1818212-blip/safarnet/blob/8fa8c484ac23235580e8e2ca0868f64802c058a5/WhatsApp%20Image%202026-12-30%20at%2010.57.05%20PM.jpeg?raw=true)
